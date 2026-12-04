@@ -1,0 +1,26 @@
+[build-system]
+requires = ["setuptools==75.6.0", "wheel==0.46.3"]
+build-backend = "setuptools.build_meta"
+
+[project]
+name = "yubi-illiquid-valuation"
+version = "1.0.0"
+description = "Illiquid Fixed-Income Valuation & Uncertainty Calibration Engine using Mondrian Conformalized Quantile Regression"
+readme = "README.md"
+requires-python = "==3.11.*"
+dependencies = [
+    "numpy==2.2.1",
+    "scipy==1.15.0",
+    "scikit-learn==1.6.1",
+    "pandas==2.2.3",
+    "rich==14.3.3",
+]
+
+[project.optional-dependencies]
+dev = [
+    "pytest==9.1.1",
+]
+
+[tool.pytest.ini_options]
+testpaths = ["tests"]
+addopts = "-v --tb=short"

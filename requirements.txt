@@ -1,0 +1,6 @@
+numpy==2.2.1
+scipy==1.15.0
+scikit-learn==1.6.1
+pandas==2.2.3
+rich==14.3.3
+pytest==9.1.1
