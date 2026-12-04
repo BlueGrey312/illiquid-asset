@@ -1,11 +1,15 @@
 Submission Header: Problem 2 – Illiquid Asset Valuation & Uncertainty Calibration
-Candidate Name: [Full Name]
-Institution & Roll Identifier: [College Name | Roll Number]
-GitHub Repository Link: [URL]
-Target Commit Hash: [Exact 7-to-40 character SHA]
+
+Candidate Name: Anshu Priya
+
+Institution & Roll Identifier: VIT Chennai, 23BAI1153
+
+GitHub Repository Link: https://github.com/BlueGrey312/illiquid-asset
+
+Target Commit Hash: 
 
 ## 1. Problem Definition
-Corporate bonds trade infrequently, exhibiting stale quotes, wide bid-ask spreads, and heavy-tailed spread uncertainty. Naive point pricing or Gaussian intervals ($\hat{\mu} \pm z\hat{\sigma}$) under-cover tail risk and break under benchmark curve shifts. We infer fair-value clean/dirty prices alongside mathematically calibrated confidence intervals for non-actively traded instruments.
+Corporate bonds trade infrequently, exhibiting stale quotes, wide bid-ask spreads, and heavy-tailed spread uncertainty. Naive point pricing or Gaussian intervals ($\hat{\mu} \pm z\hat{\sigma}$) under-cover tail risk and break under benchmark curve shifts. We infer fair-value clean/dirty prices alongside mathematically calibrated confidence intervals for non-actively traded instruments. Target users include fixed-income portfolio managers, credit analysts, and risk teams requiring defensible valuations for illiquid corporate bond holdings.
 
 ## 2. Solution Approach with Usecase
 **User Workflow:**
@@ -13,6 +17,10 @@ Corporate bonds trade infrequently, exhibiting stale quotes, wide bid-ask spread
 2. Engine fits a Nelson-Siegel-Svensson (NSS) risk-free curve and indexes liquid comparables (`CompBank`).
 3. Predicts credit/liquidity spreads, asymmetric dispersion scales, and tier-calibrated conformal intervals, transforming spread bounds into clean price bounds, Modified Duration, Convexity, DV01, and Confidence Score.
 4. Runtime verifier audits invariants and exports CSV/JSON reports.
+
+   Practical Use Case:
+
+A portfolio manager holding an illiquid CCC-rated corporate bond with stale market quotes inputs its bond characteristics alongside the latest sovereign benchmark curve. The engine estimates its fair-value clean and dirty prices, produces calibrated uncertainty intervals reflecting credit and liquidity risk, and calculates Modified Duration, Convexity, and DV01. This enables risk-aware portfolio valuation even when reliable market transaction prices are unavailable.
 
 **Trade-Off:** Chose **Mondrian Normalized Asymmetric Conformalized Quantile Regression (CQR)** over parametric Bayesian/Gaussian models because conformal calibration guarantees finite-sample, distribution-free coverage ($\ge 1-\alpha$) under skewed Student-$t$ noise without MCMC latency.
 
@@ -39,7 +47,7 @@ Evaluated on Python 3.11.5 (Windows x64, 1,400 train/calibration bonds, `seed=42
 - **Trade-Offs:** Excluding `coupon_rate` from spread features trades minor par-coupon correlation for curve-shift invariance; `squared_error` leaf updates trade slight outlier sensitivity for strict monotonicity over `quantile` loss.
 - **10× Scale Bottlenecks & Remediation:** `CompBank.query_batch` forms an $O(M \cdot N)$ dense distance matrix (bottlenecking past ~50k comps), and single-bond `HistGradientBoostingRegressor.predict` incurs ~8 ms Python dispatch overhead. **Remediation:** Replace dense matrix scan with FAISS/HNSW approximate nearest-neighbor indexing and compile trees via ONNX Runtime / `treelite` C++ shared memory for sub-millisecond inference.
 
-## 8. AI Assistance Audit Log (Mandatory)
+## 8. AI Assistance Audit Log 
 - **Tools Used:** Gemini 4 Hydrogen (via Antigravity IDE) for scaffolding, test generation, and diagnostics.
 - **Flawed AI Logic Caught & Fixed:**
   1. *Non-Monotonic Quantile Trees:* Initial AI code used `HistGradientBoostingRegressor(loss="quantile", monotonic_cst=...)`, assuming `scikit-learn` enforced monotonicity on quantile leaf medians. `test_liquidity_degradation_monotonicity` exposed spread drops (`201.18 -> 198.74 bps`) as staleness rose (`25 -> 45 days`). **Fix:** Switched to `loss="squared_error"` (constrained Newton steps) with conformal quantile calibration.
