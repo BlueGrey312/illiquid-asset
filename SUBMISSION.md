@@ -6,7 +6,7 @@ Institution & Roll Identifier: VIT Chennai, 23BAI1153
 
 GitHub Repository Link: https://github.com/BlueGrey312/illiquid-asset
 
-Target Commit Hash: 
+Target Commit Hash: 997ef9fcf3679aa7343130235109a309ac32e4ea
 
 ## 1. Problem Definition
 Corporate bonds trade infrequently, exhibiting stale quotes, wide bid-ask spreads, and heavy-tailed spread uncertainty. Naive point pricing or Gaussian intervals ($\hat{\mu} \pm z\hat{\sigma}$) under-cover tail risk and break under benchmark curve shifts. We infer fair-value clean/dirty prices alongside mathematically calibrated confidence intervals for non-actively traded instruments. Target users include fixed-income portfolio managers, credit analysts, and risk teams requiring defensible valuations for illiquid corporate bond holdings.
